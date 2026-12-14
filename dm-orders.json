@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "name": "MEL.",
+    "handle": "hellamel",
+    "items": [
+      { "qty": 1, "name": "Personal Tray", "price": 15 },
+      { "qty": 1, "name": "Shareable Tray", "price": 45 },
+      { "qty": 1, "name": "Green Thai Tea", "price": 4 }
+    ],
+    "total": 64,
+    "orderDate": "2026-12-14",
+    "orderTime": "10:55",
+    "pickupDate": "2026-12-21",
+    "pickupTime": "5:00 PM",
+    "paid": false,
+    "payMethod": "Venmo / Zelle / Apple Pay / cash — at pickup",
+    "notes": ""
+  }
+]
