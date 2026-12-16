@@ -1,18 +1,1 @@
-[
-  {
-    "name": "Sasha",
-    "handle": "yoohsashaaa",
-    "items": [
-      { "qty": 2, "name": "Personal Tray", "price": 30 },
-      { "qty": 1, "name": "Green Thai Tea", "price": 0, "comp": true }
-    ],
-    "total": 30,
-    "orderDate": "2026-12-15",
-    "orderTime": "8:19 PM",
-    "pickupDate": "2026-12-20",
-    "pickupTime": "3:00 PM",
-    "paid": false,
-    "payMethod": "Venmo / Zelle / Apple Pay / cash — at pickup",
-    "notes": ""
-  }
-]
+[]
