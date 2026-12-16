@@ -1,18 +1,1 @@
-[
-  {
-    "name": "Casey Curiel",
-    "handle": "mamacase11",
-    "items": [
-      { "qty": 1, "name": "Shareable Tray", "price": 45 },
-      { "qty": 1, "name": "Green Thai Tea", "price": 0, "comp": true }
-    ],
-    "total": 45,
-    "orderDate": "2026-12-16",
-    "orderTime": "10:51 AM",
-    "pickupDate": "2026-12-20",
-    "pickupTime": "12:30 PM",
-    "paid": false,
-    "payMethod": "Venmo / Zelle / Apple Pay / cash — at pickup",
-    "notes": ""
-  }
-]
+[]
