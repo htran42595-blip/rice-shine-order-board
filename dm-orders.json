@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "name": "andrea",
+    "handle": "tuluz_t",
+    "items": [
+      {"qty": 1, "name": "Personal Tray", "price": 15},
+      {"qty": 1, "name": "Green Thai Tea", "price": 0, "comp": true}
+    ],
+    "total": 15,
+    "orderDate": "2026-12-15",
+    "orderTime": "7:50 PM",
+    "pickupDate": "2026-12-19",
+    "pickupTime": "12:00 PM",
+    "paid": false,
+    "payMethod": "Venmo / Zelle / Apple Pay / cash — at pickup",
+    "notes": ""
+  },
+  {
+    "name": "_xogabbs",
+    "handle": "_xogabbs",
+    "items": [
+      {"qty": 1, "name": "Shareable Tray", "price": 45},
+      {"qty": 1, "name": "Green Thai Tea", "price": 0, "comp": true}
+    ],
+    "total": 45,
+    "orderDate": "2026-12-15",
+    "orderTime": "7:31 PM",
+    "pickupDate": "2026-12-19",
+    "pickupTime": "12:00 PM",
+    "paid": false,
+    "payMethod": "Venmo / Zelle / Apple Pay / cash — at pickup",
+    "notes": ""
+  }
+]
