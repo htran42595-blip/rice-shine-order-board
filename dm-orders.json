@@ -1,18 +1,1 @@
-[
-  {
-    "name": "_momonavarro",
-    "handle": "_momonavarro",
-    "items": [
-      { "qty": 2, "name": "Shareable Tray", "price": 90 },
-      { "qty": 1, "name": "Green Thai Tea", "price": 0, "comp": true }
-    ],
-    "total": 90,
-    "orderDate": "2026-12-17",
-    "orderTime": "4:22 PM",
-    "pickupDate": "2026-12-19",
-    "pickupTime": "3:00 PM",
-    "paid": false,
-    "payMethod": "Venmo / Zelle / Apple Pay / cash — at pickup",
-    "notes": ""
-  }
-]
+[]
