@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "name": "casabella.707",
+    "handle": "casabella.707",
+    "items": [
+      { "qty": 1, "name": "Personal Tray", "price": 15 },
+      { "qty": 1, "name": "Green Thai Tea", "price": 0, "comp": true }
+    ],
+    "total": 15,
+    "orderDate": "2026-12-19",
+    "orderTime": "9:45 AM",
+    "pickupDate": "2026-12-19",
+    "pickupTime": "2:00 PM",
+    "paid": false,
+    "payMethod": "Cash — at pickup",
+    "notes": ""
+  }
+]
