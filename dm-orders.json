@@ -1,18 +1,1 @@
-[
-  {
-    "name": "Edith Alvarado",
-    "handle": "deedy415",
-    "items": [
-      { "qty": 1, "name": "Shareable Tray", "price": 45 },
-      { "qty": 1, "name": "Green Thai Tea", "price": 0, "comp": true }
-    ],
-    "total": 45,
-    "orderDate": "2026-12-20",
-    "orderTime": "5:49 PM",
-    "pickupDate": "2026-12-21",
-    "pickupTime": "5:45 PM",
-    "paid": false,
-    "payMethod": "Venmo / Zelle / Apple Pay / cash — at pickup",
-    "notes": ""
-  }
-]
+[]
