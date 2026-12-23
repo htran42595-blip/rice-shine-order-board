@@ -11454,6 +11454,7 @@
       brand_sub: "order board",
       customize_btn: "Customize",
       refresh_btn: "Refresh",
+      refresh_ready_btn: "Update ready",
       refresh_btn_title: "Reload the latest orders",
       customize_title: "Dashboard colors",
       customize_sub: "Pick a color palette for this dashboard. Saved on this device.",
@@ -11687,6 +11688,7 @@
       brand_sub: "bảng theo dõi đơn hàng",
       customize_btn: "Tùy chỉnh",
       refresh_btn: "Làm mới",
+      refresh_ready_btn: "Có cập nhật",
       refresh_btn_title: "Tải lại đơn hàng mới nhất",
       customize_title: "Màu bảng điều khiển",
       customize_sub: "Chọn bảng màu cho bảng điều khiển này. Được lưu trên thiết bị này.",
@@ -15445,7 +15447,7 @@
   // the same trick used to verify a fresh deploy — instead of Tony having
   // to force-close and reopen the app to see newly-added orders. Uses
   // location.replace so repeated taps don't pile up history entries.
-  document.getElementById("refreshToggle").addEventListener("click", async () => {
+  async function reloadBoard() {
     document.getElementById("refreshToggle").classList.add("refresh-spinning");
     // Give any queued mark-complete/acknowledge write a brief chance to
     // reach the shared doc before we navigate away — the debounced write
@@ -15465,7 +15467,139 @@
     const url = new URL(window.location.href);
     url.searchParams.set("v", Date.now().toString());
     window.location.replace(url.toString());
-  });
+  }
+  document.getElementById("refreshToggle").addEventListener("click", reloadBoard);
+
+  // ---- Auto-refresh (every 30 seconds) ----
+  // Website orders and synced marks already stream in live. What goes stale
+  // on an open board is this file itself (the DM orders baked into ORDERS),
+  // so every 30s, and whenever the tab is looked at again, ask the server
+  // whether the file changed and reload only if it did. Don't turn this into
+  // an unconditional reload: each full load re-reads every website order
+  // from Firestore, which on an always-open board would burn through the
+  // daily quota, and it would also wipe half-typed notes and edits.
+  (function setupAutoRefresh() {
+    const CHECK_MS = 30 * 1000;
+    const IDLE_MS = 4 * 1000;
+    const VIEW_KEY = "riceShineAutoRefreshView";
+    const TRIED_KEY = "riceShineAutoRefreshTried";
+    const mySource = document.currentScript.textContent;
+    const loadedDay = new Date().toDateString();
+    const btn = document.getElementById("refreshToggle");
+    const label = btn.querySelector("[data-i18n]");
+    let lastTouch = 0;
+    let knownEtag = null;
+    let checking = false;
+    let reloading = false;
+    let updateReady = false;
+
+    ["pointerdown", "keydown", "wheel", "touchmove"].forEach((ev) =>
+      document.addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true, capture: true }));
+
+    // A note panel stays open after Save, so an open panel alone can't count
+    // as busy or refreshing would stop until someone closed it. Unsaved text
+    // does count, and so does a panel used within the last minute.
+    function noteInProgress() {
+      if (!openNotePanels.size) return false;
+      return Date.now() - lastTouch < 60 * 1000 ||
+        [...document.querySelectorAll(".note-input")].some((el) => el.value !== el.defaultValue);
+    }
+
+    // Anything a reload would throw away: an open edit panel, a popup, the
+    // lookup, the undo toast, or the PIN-gated History tab.
+    function isBusy() {
+      return openPickupPanels.size > 0 || openItemsPanels.size > 0 ||
+        openStatusPanels.size > 0 || noteInProgress() ||
+        !historyPinBackdrop.hidden || !customRangeBackdrop.hidden ||
+        !document.getElementById("lookupPanel").hidden ||
+        !document.getElementById("palettePopover").hidden ||
+        !viewHistory.hidden || !!document.querySelector(".undo-toast");
+    }
+
+    function applyUpdate() {
+      if (!updateReady || reloading) return;
+      const busy = isBusy();
+      label.dataset.i18n = busy ? "refresh_ready_btn" : "refresh_btn";
+      label.textContent = t(label.dataset.i18n);
+      if (busy || Date.now() - lastTouch < IDLE_MS) return;
+      reloading = true;
+      try {
+        sessionStorage.setItem(VIEW_KEY, JSON.stringify({
+          tab: viewPrep.hidden ? "orders" : "prep",
+          sub: !gridCompletedEl.hidden ? "completed" : !gridDeletedEl.hidden ? "deleted" : "active",
+          prepTime: !prepTimeBody.hidden,
+          y: window.scrollY,
+        }));
+      } catch (e) {}
+      reloadBoard();
+    }
+
+    async function check() {
+      if (checking || reloading) return;
+      if (updateReady) { applyUpdate(); return; }
+      checking = true;
+      btn.classList.remove("refresh-spinning");
+      void btn.offsetWidth;
+      btn.classList.add("refresh-spinning");
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 20000);
+      try {
+        // Once this copy's etag is known, an unchanged file answers with an
+        // empty 304 instead of downloading the whole board again.
+        const res = await fetch(window.location.pathname, knownEtag
+          ? { cache: "no-store", headers: { "If-None-Match": knownEtag }, signal: ctl.signal }
+          : { cache: "no-cache", signal: ctl.signal });
+        if (!res.ok && res.status !== 304) return;
+        const etag = res.headers.get("etag");
+        let changed = new Date().toDateString() !== loadedDay;
+        if (!changed && res.status !== 304 && !(etag && etag === knownEtag)) {
+          const html = (await res.text()).replace(/\r\n?/g, "\n");
+          // Ignore anything that isn't a complete copy of this board, such
+          // as a login page or a cut-off download.
+          if (!html.includes("const ORDERS = [") || !html.includes("window.RiceShineSync = {")) return;
+          changed = !html.includes(mySource);
+          if (!changed) knownEtag = etag;
+        }
+        if (!changed) return;
+        // If a reload just happened and the server is still handing out mixed
+        // copies mid-deploy, wait instead of reloading over and over.
+        let tried = 0;
+        try { tried = Number(sessionStorage.getItem(TRIED_KEY)) || 0; } catch (e) {}
+        if (Date.now() - tried < 2 * 60 * 1000) return;
+        try { sessionStorage.setItem(TRIED_KEY, String(Date.now())); } catch (e) {}
+        updateReady = true;
+        applyUpdate();
+      } catch (e) {
+        // Offline or a blip: keep the current board, try again next time.
+      } finally {
+        clearTimeout(timer);
+        checking = false;
+      }
+    }
+
+    // Put the board back the way it was before an automatic reload.
+    let view = null;
+    try {
+      view = JSON.parse(sessionStorage.getItem(VIEW_KEY) || "null");
+      sessionStorage.removeItem(VIEW_KEY);
+    } catch (e) {}
+    if (view) {
+      activate(view.tab);
+      activateSub(view.sub);
+      if (view.prepTime) prepTimeToggle.click();
+      const restoreScroll = () => { if (!lastTouch) window.scrollTo(0, view.y); };
+      window.addEventListener("load", () => requestAnimationFrame(restoreScroll));
+      // Website orders land a moment later and change the page height.
+      document.addEventListener("riceshine-online-orders", () => requestAnimationFrame(restoreScroll), { once: true });
+    }
+
+    setInterval(check, CHECK_MS);
+    setInterval(applyUpdate, 2000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") check();
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) check(); });
+  })();
 
   document.getElementById("langToggle").addEventListener("click", () => {
     currentLang = currentLang === "en" ? "vi" : "en";
