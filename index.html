@@ -688,7 +688,24 @@
   .refresh-toggle:hover, .refresh-toggle:focus-visible { filter: brightness(1.15); outline: none; }
   .refresh-toggle:active { transform: scale(0.96); }
 
-  .header-actions { position: relative; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+  /* Seconds until the next auto-refresh check */
+  .refresh-countdown {
+    flex: none;
+    min-width: 46px;
+    box-sizing: border-box;
+    text-align: center;
+    background: var(--card);
+    color: var(--ink-soft);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 8px;
+    font-family: "Space Mono", ui-monospace, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .header-actions { position: relative; display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 8px; flex: none; }
 
   .palette-toggle {
     position: relative;
@@ -2628,6 +2645,7 @@
       <button type="button" id="refreshToggle" class="refresh-toggle" data-i18n-title="refresh_btn_title" title="Reload the latest orders">
         <span class="refresh-icon" id="refreshIcon" aria-hidden="true">⟳</span><span data-i18n="refresh_btn">Refresh</span>
       </button>
+      <span id="refreshCountdown" class="refresh-countdown" role="timer" aria-live="off" data-i18n-title="refresh_countdown_title" title="Seconds until the next auto-refresh">30s</span>
       <button type="button" id="paletteToggle" class="palette-toggle" aria-haspopup="true" aria-expanded="false">
         <span class="swatch-icon" id="paletteToggleIcon" aria-hidden="true"></span>
         <span data-i18n="customize_btn">Customize</span>
@@ -11455,6 +11473,7 @@
       customize_btn: "Customize",
       refresh_btn: "Refresh",
       refresh_ready_btn: "Update ready",
+      refresh_countdown_title: "Seconds until the next auto-refresh",
       refresh_btn_title: "Reload the latest orders",
       customize_title: "Dashboard colors",
       customize_sub: "Pick a color palette for this dashboard. Saved on this device.",
@@ -11689,6 +11708,7 @@
       customize_btn: "Tùy chỉnh",
       refresh_btn: "Làm mới",
       refresh_ready_btn: "Có cập nhật",
+      refresh_countdown_title: "Số giây đến lần tự làm mới tiếp theo",
       refresh_btn_title: "Tải lại đơn hàng mới nhất",
       customize_title: "Màu bảng điều khiển",
       customize_sub: "Chọn bảng màu cho bảng điều khiển này. Được lưu trên thiết bị này.",
@@ -15492,6 +15512,15 @@
     let checking = false;
     let reloading = false;
     let updateReady = false;
+    const countdownEl = document.getElementById("refreshCountdown");
+    let nextCheckAt = Date.now() + CHECK_MS;
+
+    // One clock drives both the pill and the check, so they can't drift apart.
+    function tick() {
+      if (Date.now() >= nextCheckAt) check();
+      const left = Math.max(0, Math.ceil((nextCheckAt - Date.now()) / 1000));
+      countdownEl.textContent = `${left}s`;
+    }
 
     ["pointerdown", "keydown", "wheel", "touchmove"].forEach((ev) =>
       document.addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true, capture: true }));
@@ -15535,6 +15564,7 @@
     }
 
     async function check() {
+      nextCheckAt = Date.now() + CHECK_MS;
       if (checking || reloading) return;
       if (updateReady) { applyUpdate(); return; }
       checking = true;
@@ -15593,12 +15623,13 @@
       document.addEventListener("riceshine-online-orders", () => requestAnimationFrame(restoreScroll), { once: true });
     }
 
-    setInterval(check, CHECK_MS);
+    tick();
+    setInterval(tick, 1000);
     setInterval(applyUpdate, 2000);
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") check();
+      if (document.visibilityState === "visible") { check(); tick(); }
     });
-    window.addEventListener("pageshow", (e) => { if (e.persisted) check(); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { check(); tick(); } });
   })();
 
   document.getElementById("langToggle").addEventListener("click", () => {
