@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "name": "Lily Tran",
+    "handle": "workaholicmommy707",
+    "items": [
+      { "qty": 3, "name": "Shareable Tray", "price": 135 }
+    ],
+    "special": "Delivery to Fairfield by 1:50 PM. Address TBD, reach out closer to event.",
+    "total": 135,
+    "orderDate": "2026-12-26",
+    "orderTime": "9:17 PM",
+    "pickupDate": "2027-01-10",
+    "pickupTime": "1:50 PM",
+    "paid": false,
+    "payMethod": "Not discussed yet",
+    "notes": ""
+  }
+]
