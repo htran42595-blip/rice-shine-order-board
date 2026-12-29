@@ -1,18 +1,1 @@
-[
-  {
-    "name": "Haley Oscanoa",
-    "handle": "haley_.06",
-    "items": [
-      { "qty": 2, "name": "Personal Tray", "price": 30 },
-      { "qty": 1, "name": "Complimentary Drink", "price": 0, "comp": true, "note": "flavor not specified in thread" }
-    ],
-    "total": 30,
-    "orderDate": "2026-12-29",
-    "orderTime": "2:33 PM",
-    "pickupDate": "2026-12-31",
-    "pickupTime": "5:10 PM",
-    "paid": false,
-    "payMethod": "Apple Pay",
-    "notes": ""
-  }
-]
+[]
