@@ -1,18 +1,1 @@
-[
-  {
-    "name": "yaahighnesss",
-    "handle": "yaahighnesss",
-    "items": [
-      { "qty": 2, "name": "Personal Tray", "price": 30 },
-      { "qty": 1, "name": "Orange Thai Tea", "price": 4 }
-    ],
-    "total": 34,
-    "orderDate": "2026-12-30",
-    "orderTime": "7:39 AM",
-    "pickupDate": "2026-12-31",
-    "pickupTime": "12:00 PM",
-    "paid": false,
-    "payMethod": "Cash",
-    "notes": ""
-  }
-]
+[]
