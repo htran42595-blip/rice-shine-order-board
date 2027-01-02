@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "name": "Tracy",
+    "handle": "traceyonna",
+    "items": [
+      { "qty": 2, "name": "Personal Tray", "price": 30, "note": "2 extra cucumber packs" },
+      { "qty": 1, "name": "Green Thai Tea", "price": 4 }
+    ],
+    "total": 34,
+    "orderDate": "2027-01-01",
+    "orderTime": "9:49 PM",
+    "pickupDate": "2027-01-04",
+    "pickupTime": "5:45 PM",
+    "paid": false,
+    "payMethod": "Not discussed yet",
+    "notes": ""
+  }
+]
